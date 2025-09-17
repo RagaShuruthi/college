@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Plan Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    /* STYLES ARE THE SAME AS THE PREVIOUS VERSION */
+    :root {
+        --primary-accent: #007bff; --primary-accent-light: rgba(0, 123, 255, 0.1);
+        --secondary-accent: #6f42c1; --secondary-accent-light: rgba(111, 66, 193, 0.1);
+        --primary-text: #212529; --secondary-text: #6c757d;
+        --bg-color: #f8f9fa; --card-bg: #ffffff; --border-color: #dee2e6;
+        --shadow-md: rgba(0, 0, 0, 0.05) 0px 4px 6px -1px, rgba(0, 0, 0, 0.03) 0px 2px 4px -1px;
+        --shadow-lg: rgba(0, 0, 0, 0.07) 0px 10px 15px -3px, rgba(0, 0, 0, 0.04) 0px 4px 6px -2px;
+        --radius: 10px;
+        --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--primary-text); line-height: 1.7; }
+    .hidden { display: none !important; }
+    .landing-container { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; animation: fadeIn 0.5s ease; padding: 20px; text-align: center; }
+    .landing-container h1 { font-size: 42px; margin-bottom: 15px; }
+    .landing-container p { font-size: 18px; color: var(--secondary-text); margin-bottom: 50px; max-width: 500px; }
+    .choice-container { display: flex; gap: 30px; }
+    .choice-card { width: 320px; padding: 35px; background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); cursor: pointer; transition: var(--transition); }
+    .choice-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+    .choice-card .icon { font-size: 44px; margin-bottom: 25px; }
+    .choice-card h2 { font-size: 24px; margin-bottom: 12px; }
+    .choice-card p { font-size: 15px; line-height: 1.6; }
+    #selectLongTerm:hover { border-color: var(--primary-accent); }
+    #selectLongTerm .icon { color: var(--primary-accent); }
+    #selectShortTerm:hover { border-color: var(--secondary-accent); }
+    #selectShortTerm .icon { color: var(--secondary-accent); }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+    header { display: flex; align-items: center; justify-content: space-between; height: 70px; padding: 0 40px; background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 12px; }
+    .main-content { display: flex; gap: 30px; margin-top: 30px; align-items: flex-start; }
+    .sidebar { width: 300px; flex-shrink: 0; background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius); position: sticky; top: 90px; max-height: calc(100vh - 120px); box-shadow: var(--shadow-md); display: flex; flex-direction: column; }
+    .sidebar-header { padding: 18px 22px; font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--secondary-text); border-bottom: 1px solid var(--border-color); letter-spacing: 0.5px; }
+    .sidebar-tree { padding: 10px; overflow-y: auto; }
+    .sidebar-tree, .sidebar-tree ul { list-style: none; padding: 0; }
+    .tree-item a { display: flex; align-items: center; padding: 10px 15px; color: var(--secondary-text); text-decoration: none; position: relative; transition: var(--transition); border-radius: 6px; }
+    .tree-item a:hover { background-color: #f1f3f5; color: var(--primary-text); }
+    .tree-item a.active { color: var(--primary-accent); font-weight: 600; background-color: var(--primary-accent-light); }
+    .tree-item .label { font-size: 15px; }
+    .tree-children { padding-left: 20px; max-height: 0; overflow: hidden; transition: max-height 0.35s ease-in-out; }
+    .tree-children.expanded { max-height: 1000px; }
+    .topic-list { flex-grow: 1; overflow-y: auto; padding: 10px; }
+    .topic-list.loading button { cursor: not-allowed; opacity: 0.7; }
+    .topic-list button { display: block; width: 100%; margin-bottom: 5px; padding: 14px 18px; background: none; border: 1px solid transparent; border-radius: 8px; color: var(--secondary-text); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; transition: all 0.2s ease; }
+    .topic-list button:hover { background-color: #f1f3f5; color: var(--primary-text); }
+    .topic-list button.active { background-color: var(--secondary-accent-light); color: var(--secondary-accent); font-weight: 600; border-color: var(--secondary-accent); }
+    .sidebar-footer { padding: 20px; border-top: 1px solid var(--border-color); background-color: #f8f9fa; border-radius: 0 0 var(--radius) var(--radius); }
+    .sidebar-footer input { width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border-color); font-size: 14px; }
+    .sidebar-footer button { width: 100%; padding: 12px; border: none; border-radius: var(--radius); background-color: var(--secondary-accent); color: white; font-weight: 600; cursor: pointer; margin-top: 10px; transition: background-color 0.2s; }
+    .sidebar-footer button:hover { background-color: #5a32a3; }
+    .sidebar-footer button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+    .content-area { flex: 1; min-width: 0; }
+    .content-area h2 { font-size: 28px; margin-bottom: 20px; }
+    .breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 30px; padding: 15px 22px; background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--border-color); font-size: 15px; }
+    .breadcrumb a { color: var(--primary-accent); }
+    .back-button { position: fixed; top: 15px; left: 20px; width: 40px; height: 40px; background: var(--primary-text); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 101; cursor: pointer; border: none; box-shadow: var(--shadow-md); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; margin-bottom: 40px; }
+    .card { background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color); padding: 25px; transition: var(--transition); cursor: pointer; box-shadow: var(--shadow-md); }
+    .card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); border-color: var(--primary-accent); }
+    .card-title { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: var(--primary-text); }
+    .topic-notes { font-size: 15px; color: var(--secondary-text); }
+    .video-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .video-card:hover { border-color: var(--primary-accent); }
+    .status-message { text-align: center; padding: 50px 20px; color: var(--secondary-text); background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color); }
+    .error-message { color: #dc3545; background-color: rgba(220, 53, 69, 0.05); border: 1px solid rgba(220, 53, 69, 0.2); }
+    .results-container { display: flex; flex-direction: column; gap: 30px; }
+    .sub-topic-card { background: var(--card-bg); border-radius: var(--radius); border: 1px solid var(--border-color); box-shadow: var(--shadow-md); animation: fadeInSlideUp 0.5s ease; overflow: hidden; }
+    .sub-topic-card h3 { margin: 0; padding: 18px 25px; background-color: #f8f9fa; border-bottom: 1px solid var(--border-color); font-size: 20px; }
+    .sub-topic-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; padding: 25px; }
+    .result-column h4 { margin-bottom: 15px; font-size: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; color: var(--primary-text); }
+    .result-item { margin-bottom: 12px; padding: 15px; background: var(--bg-color); border-radius: 8px; border-left: 4px solid var(--secondary-accent); animation: fadeInSlideUp 0.5s ease; transition: var(--transition); }
+    .result-item:hover { background-color: var(--secondary-accent-light); transform: translateX(4px); }
+    .result-item b { display: block; margin-bottom: 5px; font-size: 15px; color: var(--primary-text); }
+    .result-item a { color: var(--secondary-accent); font-size: 14px; word-break: break-all; }
+    .video-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+    .video-overlay.active { opacity: 1; visibility: visible; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeInSlideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 992px) {
+        .container { padding: 0 20px; }
+        header { padding: 0 20px; }
+        .main-content { flex-direction: column; margin-left: 0; margin-top: 20px; gap: 20px; }
+        .sidebar { width: 100%; position: static; max-height: none; }
+    }
+    @media (max-width: 768px) {
+        .choice-container { flex-direction: column; gap: 20px; }
+        .choice-card { width: 100%; max-width: 350px; }
+        .grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+    <div id="landingPage" class="landing-container">
+        <h1>Learning Plan Explorer</h1>
+        <p>Choose your learning style to get started.</p>
+        <div class="choice-container">
+            <div class="choice-card" id="selectLongTerm">
+                <div class="icon"><i class="fas fa-sitemap"></i></div>
+                <h2>Long-Term Plan</h2>
+                <p>Explore a pre-defined, structured curriculum. Ideal for comprehensive learning.</p>
+            </div>
+            <div class="choice-card" id="selectShortTerm">
+                <div class="icon"><i class="fas fa-rocket"></i></div>
+                <h2>Short-Term Plan</h2>
+                <p>Get a custom AI-generated curriculum for any topic. Ideal for focused learning.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="appContainer" class="hidden">
+        <header>
+            <div class="logo"><i class="fas fa-book-open-reader"></i><span id="headerTitle"></span></div>
+        </header>
+        <button class="back-button" id="backButton" title="Back to Modes"><i class="fas fa-arrow-left"></i></button>
+        <div class="container">
+            <div class="main-content">
+                <aside class="sidebar" id="sidebar"></aside>
+                <main class="content-area" id="contentArea"></main>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // 🔴🔴🔴 CRITICAL: PASTE YOUR NEW GOOGLE API KEYS HERE 🔴🔴🔴
+    const GEMINI_API_KEY = "AIzaSyC8HBM5-QoxegLAWE4L2pRLH50U9AJGxo0";
+    const YOUTUBE_API_KEY = "AIzaSyB7rTtYgf1iKAZgqTyGnGCwOvCAJDmSt_U";
+    const GOOGLE_API_KEY = "AIzaSyA0JaP9Swmy-OZLdODxP67Di_wkDrW6WCY";
+    const SEARCH_ENGINE_ID = "c7222b48b6e0d420e";
+    // 🔴🔴🔴 End of Configuration 🔴🔴🔴
+
+document.addEventListener('DOMContentLoaded', () => {
+    const dom = {
+        landingPage: document.getElementById('landingPage'),
+        appContainer: document.getElementById('appContainer'),
+        sidebar: document.getElementById('sidebar'),
+        contentArea: document.getElementById('contentArea'),
+        headerTitle: document.getElementById('headerTitle'),
+        backButton: document.getElementById('backButton'),
+    };
+
+    let syllabusData = {};
+    let currentMode = null;
+    let navigationStack = [];
+    let isLoading = false;
+    
+    // --- Initial Setup & Event Listeners ---
+    
+    document.getElementById('selectLongTerm').addEventListener('click', () => switchMode('long-term'));
+    document.getElementById('selectShortTerm').addEventListener('click', () => switchMode('short-term'));
+    dom.backButton.addEventListener('click', goHome);
+
+    dom.sidebar.addEventListener('click', handleSidebarClick);
+    dom.contentArea.addEventListener('click', handleContentAreaClick);
+    dom.sidebar.addEventListener('keyup', (e) => {
+        if (currentMode === 'short-term' && e.key === 'Enter' && e.target.id === 'customTopic') {
+            handleCustomTopic();
+        }
+    });
+    
+    function goHome() {
+        currentMode = null;
+        navigationStack = [];
+        dom.appContainer.classList.add('hidden');
+        dom.landingPage.classList.remove('hidden');
+    }
+
+    async function switchMode(mode) {
+        currentMode = mode;
+        navigationStack = [];
+        dom.landingPage.classList.add('hidden');
+        dom.appContainer.classList.remove('hidden');
+        await initMode();
+        render();
+    }
+
+    async function initMode() {
+        if (currentMode === 'long-term') {
+            try {
+                // This will now fetch your external syllabus.json file.
+                const response = await fetch('syllabus.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}. Could not fetch syllabus.json.`);
+                }
+                syllabusData = await response.json();
+            } catch (error) {
+                console.error("Failed to load syllabus data:", error);
+                dom.contentArea.innerHTML = `<div class="status-message error-message"><b>Error:</b> Could not load curriculum. Please ensure 'syllabus.json' is in the same folder as this HTML file and is correctly formatted.</div>`;
+                syllabusData = {}; 
+            }
+        }
+    }
+    
+    // --- Event Handlers using Delegation ---
+
+    function handleSidebarClick(e) {
+        if (isLoading) return;
+        if (currentMode === 'long-term') {
+            const link = e.target.closest('a[data-path]');
+            if (link) { 
+                e.preventDefault(); 
+                navigationStack = link.dataset.path ? link.dataset.path.split(',') : []; 
+                render(); 
+            }
+        } else if (currentMode === 'short-term') {
+            const topicButton = e.target.closest('.topic-list button');
+            if (topicButton) {
+                selectShortTermTopic(topicButton.textContent);
+                return;
+            }
+            if (e.target.closest('#customGoButton')) {
+                handleCustomTopic();
+            }
+        }
+    }
+
+    function handleContentAreaClick(e) {
+        if (currentMode === 'long-term') {
+            const pathLink = e.target.closest('[data-path]');
+            if (pathLink) { 
+                e.preventDefault(); 
+                navigationStack = pathLink.dataset.path ? pathLink.dataset.path.split(',') : []; 
+                render(); 
+            }
+        }
+        const videoCard = e.target.closest('.video-card[data-video-id]');
+        if (videoCard) { 
+            openVideo(videoCard.dataset.videoId); 
+        }
+    }
+
+    function handleCustomTopic() {
+        const customTopicInput = dom.sidebar.querySelector('#customTopic');
+        if (!customTopicInput) return;
+        const customTopic = customTopicInput.value.trim();
+        if (customTopic) {
+             selectShortTermTopic(customTopic);
+        }
+    }
+    
+    function render() {
+        if (!currentMode) return;
+        window.scrollTo(0, 0);
+        if (currentMode === 'long-term') {
+            dom.headerTitle.textContent = 'Syllabus Explorer';
+            if (syllabusData && syllabusData.subjects) {
+                renderLongTermSidebar();
+                renderLongTermContentArea();
+            } else {
+                dom.sidebar.innerHTML = '';
+            }
+        } else if (currentMode === 'short-term') {
+            dom.headerTitle.textContent = 'AI Curriculum Explorer';
+            renderShortTermSidebar();
+            renderShortTermContentArea();
+        }
+    }
+    
+    // ==========================================================
+    // LONG-TERM MODE
+    // ==========================================================
+    
+    function getItemFromPath(path) {
+        if (!path || path.length === 0) return { name: "Subjects", content: syllabusData.subjects };
+        let current = syllabusData.subjects;
+        for (const key of path) {
+            if (!current) return null;
+            let nextItem = (current.chapters && current.chapters[key]) || (current.topics && current.topics[key]) || current[key];
+            if (nextItem === undefined) return null;
+            current = nextItem;
+        }
+        return current;
+    }
+    
+    function renderLongTermSidebar() {
+        const sidebarHTML = `<div class="sidebar-header">Explorer</div><ul class="sidebar-tree">${createLongTermSidebarHTML(syllabusData.subjects, [])}</ul>`;
+        dom.sidebar.innerHTML = sidebarHTML;
+    }
+
+    function createLongTermSidebarHTML(data, path) {
+        if (!data) return '';
+        return Object.keys(data).map(key => {
+            const currentPath = [...path, key];
+            const item = data[key];
+            const isExpanded = navigationStack.length > path.length && navigationStack[path.length] == key;
+            const isActive = JSON.stringify(currentPath) === JSON.stringify(navigationStack);
+            const hasChildren = item && (item.chapters || item.topics);
+            const iconClass = item.icon || (hasChildren ? 'fas fa-book' : 'fas fa-lightbulb');
+            
+            return `
+                <li class="tree-item">
+                    <a href="#" class="${isActive ? 'active' : ''}" data-path="${currentPath.join(',')}">
+                        <span class="chevron ${hasChildren && isExpanded ? 'expanded' : ''}">${hasChildren ? '<i class="fas fa-angle-right"></i>' : ''}</span>
+                        <span class="icon"><i class="${iconClass}"></i></span>
+                        <span class="label">${item.name || key}</span>
+                    </a>
+                    ${hasChildren ? `<ul class="tree-children ${isExpanded ? 'expanded' : ''}">${createLongTermSidebarHTML(item.chapters || item.topics, currentPath)}</ul>` : ''}
+                </li>`;
+        }).join('');
+    }
+
+    async function renderLongTermContentArea() {
+        let contentHTML = renderLongTermBreadcrumb(); 
+        const level = navigationStack.length;
+        const currentItem = getItemFromPath(navigationStack);
+
+        if (!currentItem) {
+            dom.contentArea.innerHTML = contentHTML + '<div class="status-message error-message">Content not found.</div>';
+            return;
+        }
+
+        const title = currentItem.name || navigationStack.slice(-1)[0] || "Subjects";
+        contentHTML += `<h2>${title}</h2>`;
+
+        let dataToShow;
+        if (level === 0) dataToShow = syllabusData.subjects;
+        else if (level === 1) dataToShow = currentItem.chapters;
+        else if (level === 2) dataToShow = currentItem.topics;
+        else if (level === 3) {
+            contentHTML += await fetchAndRenderVideosLongTerm();
+            dom.contentArea.innerHTML = contentHTML;
+            return;
+        }
+
+        contentHTML += createLongTermSectionHTML(dataToShow, navigationStack);
+        dom.contentArea.innerHTML = contentHTML;
+    }
+    
+    function createLongTermSectionHTML(data, path) {
+        if (!data) return '<div class="status-message">No content available.</div>';
+        
+        const cardsHTML = Object.keys(data).map(key => {
+            const item = data[key];
+            const currentPath = [...path, key];
+            return `
+                <div class="card" data-path="${currentPath.join(',')}">
+                    <div class="card-title">${item.name || key}</div>
+                    ${item.notes ? `<p class="topic-notes">${item.notes}</p>` : ''}
+                </div>`;
+        }).join('');
+        return `<section class="grid">${cardsHTML}</section>`;
+    }
+
+    function renderLongTermBreadcrumb() {
+        let html = `<a data-path="">Home</a>`;
+        let pathAccumulator = [];
+        navigationStack.forEach(segment => {
+            pathAccumulator.push(segment);
+            const item = getItemFromPath(pathAccumulator);
+            html += `<span>/</span><a data-path="${pathAccumulator.join(',')}">${item.name || segment}</a>`;
+        });
+        return `<nav class="breadcrumb">${html}</nav>`;
+    }
+
+    async function fetchAndRenderVideosLongTerm() {
+        const topic = getItemFromPath(navigationStack);
+        if (!topic || !topic.name) {
+            return `<section class="grid video-grid"><div class="status-message error-message">Error: Topic details not found.</div></section>`;
+        }
+        
+        let videoGridHTML = `<div class="status-message">Loading videos for "${topic.name}"...</div>`;
+        dom.contentArea.innerHTML = renderLongTermBreadcrumb() + `<h2>${topic.name}</h2>` + videoGridHTML;
+
+        const query = `${topic.name} tutorial`;
+        const results = await youtubeSearch(query);
+
+        if (results.error) {
+            videoGridHTML = `<div class="status-message error-message">${results.error}</div>`;
+        } else if (results.length > 0) {
+            videoGridHTML = results.map(video => `
+                <div class="video-card" data-video-id="${video.id.videoId}">
+                    <div class="video-thumbnail"><img src="${video.snippet.thumbnails.medium.url}" alt="${video.snippet.title}"></div>
+                    <div class="video-info">
+                        <div class="video-title">${video.snippet.title}</div>
+                        <div class="video-channel">${video.snippet.channelTitle}</div>
+                    </div>
+                </div>`).join('');
+        } else {
+            videoGridHTML = `<div class="status-message">No tutorial videos found for "${topic.name}".</div>`;
+        }
+        return `<section class="grid video-grid">${videoGridHTML}</section>`;
+    }
+
+    // ==========================================================
+    // SHORT-TERM MODE & OTHER FUNCTIONS
+    // (These remain the same)
+    // ==========================================================
+
+    const shortTermTopics = ["Mathematics", "Physics", "Computer Science", "Chemistry", "Biology", "Data Science", "Artificial Intelligence", "Cybersecurity", "Full-Stack Web Development", "Robotics"];
+
+    function renderShortTermSidebar() {
+        const topicButtonsHTML = shortTermTopics.map(topic => 
+            `<button class="${navigationStack[0] === topic ? 'active' : ''}">${topic}</button>`
+        ).join('');
+        dom.sidebar.innerHTML = `
+            <div class="sidebar-header">AI EXPLORER</div>
+            <div class="topic-list" id="topicList">${topicButtonsHTML}</div>
+            <div class="sidebar-footer">
+                <input id="customTopic" placeholder="Enter custom topic...">
+                <button id="customGoButton">Explore Topic</button>
+            </div>`;
+    }
+
+    function renderShortTermContentArea() {
+        const resultsContainer = document.createElement('div');
+        resultsContainer.className = 'results-container';
+        resultsContainer.id = 'resultsContainer';
+        
+        const mainTopic = navigationStack[0] || '';
+        const subTopicsCount = navigationStack.length - 1;
+
+        if (isLoading) {
+            resultsContainer.innerHTML = `<div class="status-message">${subTopicsCount > 0 ? `✅ Curriculum generated. Fetching resources...` : `🧠 Generating AI Curriculum...`}</div>`;
+        } else if (navigationStack.length === 0) {
+            resultsContainer.innerHTML = `<div class="status-message">Select a topic from the sidebar or enter your own to begin your learning journey.</div>`;
+        }
+        
+        dom.contentArea.innerHTML = `
+            <h1>${mainTopic ? `Exploring: ${mainTopic}`: 'Welcome to AI Explorer'}</h1>
+            ${subTopicsCount > 0 ? `<p>We've generated a curriculum with ${subTopicsCount} key topics to master "${mainTopic}".</p>` : ''}
+        `;
+        dom.contentArea.appendChild(resultsContainer);
+    }
+    
+    async function selectShortTermTopic(topic) {
+        if (isLoading) return;
+        setLoadingState(true);
+        navigationStack = [topic];
+        render();
+
+        const resultsContainer = document.getElementById('resultsContainer');
+        try {
+            const breakdownText = await getGeminiBreakdown(topic);
+            if (breakdownText.error) throw new Error(breakdownText.error);
+            
+            const subTopics = parseBreakdown(breakdownText);
+            if (subTopics.length === 0) throw new Error("Could not generate sub-topics from AI response. Try again or be more specific.");
+
+            navigationStack = [topic, ...subTopics];
+            render(); 
+            
+            const searchPromises = subTopics.flatMap(subTopic => [
+                youtubeSearch(`${topic} ${subTopic} tutorial`),
+                googleSearch(`${topic} ${subTopic} course guide docs`)
+            ]);
+            const searchResults = await Promise.all(searchPromises);
+            
+            const structuredResults = subTopics.map((subTopic, index) => ({ 
+                subTopic, 
+                videos: searchResults[index * 2], 
+                courses: searchResults[index * 2 + 1] 
+            }));
+            
+            renderShortTermResults(structuredResults);
+        } catch (error) {
+            if (resultsContainer) {
+                resultsContainer.innerHTML = `<div class="status-message error-message">${error.message}</div>`;
+            }
+        } finally {
+            setLoadingState(false);
+        }
+    }
+    
+    function renderShortTermResults(structuredResults) {
+        const container = document.getElementById('resultsContainer');
+        if (!container || !structuredResults || structuredResults.length === 0) return; 
+
+        container.innerHTML = structuredResults.map((item, index) => `
+            <div class="sub-topic-card" style="animation-delay: ${index * 0.1}s">
+                <h3>${item.subTopic}</h3>
+                <div class="sub-topic-results">
+                    <div class="result-column">
+                        <h4><i class="fab fa-youtube" style="color: #FF0000;"></i> Video Tutorials</h4>
+                        <div>${renderLinks(item.videos, 'youtube')}</div>
+                    </div>
+                    <div class="result-column">
+                        <h4><i class="fas fa-graduation-cap" style="color: var(--secondary-accent);"></i> Courses & Docs</h4>
+                        <div>${renderLinks(item.courses, 'google')}</div>
+                    </div>
+                </div>
+            </div>`).join('');
+    }
+
+    function setLoadingState(loading) {
+        isLoading = loading;
+        dom.sidebar.querySelector('.topic-list')?.classList.toggle('loading', loading);
+        const goBtn = dom.sidebar.querySelector('#customGoButton');
+        if (goBtn) goBtn.disabled = loading;
+    }
+
+    async function getGeminiBreakdown(topic) {
+        if (!GEMINI_API_KEY || GEMINI_API_KEY === "YOUR_GEMINI_API_KEY") {
+            return { error: "<b>Configuration Error:</b> Google AI (Gemini) API Key is missing. Please add it to the script." };
+        }
+        
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
+        const prompt = `Generate a concise, bulleted list of 8 essential sub-topics to master "${topic}". Provide ONLY bullet points starting with a dash (-). Do not include any introductory, concluding text, or markdown formatting like bolding.`;
+        
+        try {
+            const response = await fetch(url, { 
+                method: "POST", 
+                headers: { "Content-Type": "application/json" }, 
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) 
+            });
+            if (!response.ok) { 
+                const data = await response.json(); 
+                throw new Error(data.error?.message || `API returned status ${response.status}`); 
+            }
+            const data = await response.json();
+            const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!textResponse) throw new Error(data.promptFeedback?.blockReason || "Empty response from AI.");
+            return textResponse.trim();
+        } catch (error) { 
+            return { error: `<b>Gemini API Error:</b> ${error.message}` }; 
+        }
+    }
+
+    function parseBreakdown(text) {
+        return text.split('\n')
+            .map(line => line.trim())
+            .filter(line => line.startsWith('-') || line.startsWith('*'))
+            .map(line => line.substring(1).trim().replace(/^\d+\.\s*/, ''))
+            .filter(Boolean)
+            .slice(0, 8);
+    }
+
+    async function youtubeSearch(query) {
+        if (!YOUTUBE_API_KEY || YOUTUBE_API_KEY === "YOUR_YOUTUBE_API_KEY") {
+            return { error: "<b>Configuration Error:</b> YouTube API Key is missing. Please add it to the script." };
+        }
+        const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}&type=video&maxResults=3&relevanceLanguage=en`;
+        try {
+            const response = await fetch(url);
+            if (!response.ok) { 
+                const data = await response.json(); 
+                throw new Error(data.error?.message || `API returned status ${response.status}`); 
+            }
+            const data = await response.json();
+            return data.items || [];
+        } catch (error) { 
+            return { error: `<b>YouTube API Error:</b> ${error.message}` }; 
+        }
+    }
+    
+    async function googleSearch(query) {
+        if (!GOOGLE_API_KEY || GOOGLE_API_KEY === "YOUR_GOOGLE_SEARCH_API_KEY" || !SEARCH_ENGINE_ID || SEARCH_ENGINE_ID === "YOUR_SEARCH_ENGINE_ID") {
+            return { error: "<b>Configuration Error:</b> Google Search API Key or Search Engine ID is missing. Please add them to the script." };
+        }
+        const url = `https://www.googleapis.com/customsearch/v1?q=${encodeURIComponent(query)}&key=${GOOGLE_API_KEY}&cx=${SEARCH_ENGINE_ID}&num=3`;
+        try {
+            const response = await fetch(url);
+            if (!response.ok) { 
+                const data = await response.json(); 
+                throw new Error(data.error?.message || `API returned status ${response.status}`); 
+            }
+            const data = await response.json();
+            return data.items ? data.items.map(i => ({ title: i.title, link: i.link })) : [];
+        } catch (error) { 
+            return { error: `<b>Google Search API Error:</b> ${error.message}` }; 
+        }
+    }
+
+    function renderLinks(result, type = 'google') {
+        const style = 'padding: 8px; font-size: 13px; text-align: left;';
+        if (result && result.error) return `<div class="status-message error-message" style="${style}">${result.error}</div>`;
+        if (!result || result.length === 0) return `<div class="status-message" style="${style}">No results found.</div>`;
+        
+        return result.map(item => {
+            if (type === 'youtube' && item.id && item.snippet) {
+                return `
+                <div class="result-item">
+                    <b>${item.snippet.title}</b>
+                    <a href="https://www.youtube.com/watch?v=${item.id.videoId}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+                </div>`;
+            } else if (type === 'google' && item.link) {
+                return `
+                <div class="result-item">
+                    <b>${item.title || 'Untitled'}</b>
+                    <a href="${item.link}" target="_blank" rel="noopener noreferrer">${item.link}</a>
+                </div>`;
+            }
+            return '';
+        }).join('');
+    }
+
+    function openVideo(videoId) {
+        const existingOverlay = document.querySelector('.video-overlay');
+        if (existingOverlay) existingOverlay.remove();
+
+        const videoOverlay = document.createElement('div');
+        videoOverlay.className = 'video-overlay';
+        videoOverlay.innerHTML = `
+            <div class="video-overlay-content">
+                <button class="close-overlay">&times;</button>
+                <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>`;
+        
+        document.body.appendChild(videoOverlay);
+        document.body.style.overflow = 'hidden';
+
+        const close = () => {
+            videoOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+            setTimeout(() => videoOverlay.remove(), 300);
+        };
+
+        videoOverlay.querySelector('.close-overlay').addEventListener('click', close);
+        videoOverlay.addEventListener('click', e => { if (e.target === videoOverlay) close(); });
+        setTimeout(() => videoOverlay.classList.add('active'), 10);
+    }
+});
+</script>
+</body>
+</html>

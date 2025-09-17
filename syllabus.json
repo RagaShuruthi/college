@@ -1,0 +1,154 @@
+{
+  "subjects": {
+    "Mathematics": {
+      "icon": "fas fa-calculator",
+      "chapters": {
+        "Chapter 1: Algebra": {
+          "topics": [
+            { "name": "Linear Equations", "notes": "Solving single-variable linear equations." },
+            { "name": "Quadratic Equations", "notes": "Methods include factoring and the quadratic formula." },
+            { "name": "Polynomials", "notes": "Understanding degrees, terms, and basic operations." },
+            { "name": "Matrix Algebra", "notes": "Introduction to matrices and determinants." }
+          ]
+        },
+        "Chapter 2: Calculus": {
+          "topics": [
+            { "name": "Derivatives", "notes": "Finding the rate of change of functions." },
+            { "name": "Integrals", "notes": "Calculating the area under a curve." },
+            { "name": "Limits and Continuity", "notes": "Exploring the behavior of functions." },
+            { "name": "Differential Equations", "notes": "Introduction to solving differential equations." }
+          ]
+        },
+        "Chapter 3: Trigonometry": {
+          "topics": [
+            { "name": "Trigonometric Ratios", "notes": "Sine, Cosine, Tangent and their relationships." },
+            { "name": "Trigonometric Identities", "notes": "Fundamental identities and their proofs." },
+            { "name": "Inverse Functions", "notes": "Understanding arcsin, arccos, and arctan." }
+          ]
+        },
+        "Chapter 4: Statistics & Probability": {
+          "topics": [
+            { "name": "Mean, Median, and Mode", "notes": "Measures of central tendency." },
+            { "name": "Standard Deviation", "notes": "Measuring the dispersion of data." },
+            { "name": "Basic Probability", "notes": "Calculating the likelihood of events." }
+          ]
+        }
+      }
+    },
+    "Physics": {
+      "icon": "fas fa-atom",
+      "chapters": {
+        "Chapter 1: Mechanics": {
+          "topics": [
+            { "name": "Newton’s Laws of Motion", "notes": "Inertia, Force (F=ma), and Action-Reaction." },
+            { "name": "Work and Energy", "notes": "Concepts of kinetic and potential energy." },
+            { "name": "Momentum", "notes": "Conservation of momentum in collisions." },
+            { "name": "Rotational Motion", "notes": "Understanding torque and angular momentum." }
+          ]
+        },
+        "Chapter 2: Thermodynamics": {
+          "topics": [
+            { "name": "Laws of Thermodynamics", "notes": "The four fundamental laws of thermodynamics." },
+            { "name": "Heat Transfer", "notes": "Conduction, convection, and radiation." },
+            { "name": "Entropy", "notes": "The measure of disorder in a system." }
+          ]
+        },
+        "Chapter 3: Electromagnetism": {
+          "topics": [
+            { "name": "Coulomb's Law", "notes": "The force between two point charges." },
+            { "name": "Ohm's Law", "notes": "Relationship between voltage, current, and resistance." },
+            { "name": "Magnetic Fields", "notes": "Sources and effects of magnetic fields." },
+            { "name": "Electromagnetic Waves", "notes": "Properties of light and other radiation." }
+          ]
+        }
+      }
+    },
+    "Computer Science": {
+      "icon": "fas fa-laptop-code",
+      "chapters": {
+        "Chapter 1: Data Structures": {
+          "topics": [
+            { "name": "Arrays", "notes": "Contiguous memory allocation." },
+            { "name": "Linked Lists", "notes": "Dynamic data structure with nodes." },
+            { "name": "Stacks & Queues", "notes": "LIFO and FIFO principles." },
+            { "name": "Trees & Graphs", "notes": "Non-linear data structures." }
+          ]
+        },
+        "Chapter 2: Algorithms": {
+          "topics": [
+            { "name": "Sorting Algorithms", "notes": "Bubble Sort, Merge Sort, Quick Sort." },
+            { "name": "Searching Algorithms", "notes": "Linear Search and Binary Search." },
+            { "name": "Time Complexity", "notes": "Understanding Big O notation." }
+          ]
+        },
+        "Chapter 3: Object-Oriented Programming": {
+          "topics": [
+            { "name": "Classes and Objects", "notes": "Blueprints for creating objects." },
+            { "name": "Inheritance", "notes": "Creating new classes from existing ones." },
+            { "name": "Polymorphism", "notes": "Objects taking on many forms." },
+            { "name": "Encapsulation", "notes": "Bundling data and methods together." }
+          ]
+        },
+        "Chapter 4: Databases": {
+            "topics": [
+              { "name": "Relational Databases", "notes": "Understanding tables, rows, and columns." },
+              { "name": "SQL Basics", "notes": "SELECT, INSERT, UPDATE, and DELETE statements." },
+              { "name": "Normalization", "notes": "Organizing data to reduce redundancy." }
+            ]
+        }
+      }
+    },
+    "Chemistry": {
+      "icon": "fas fa-flask",
+      "chapters": {
+        "Chapter 1: Atomic Structure": {
+          "topics": [
+            { "name": "Protons, Neutrons, Electrons", "notes": "The fundamental subatomic particles." },
+            { "name": "Bohr Model", "notes": "A planetary model for the hydrogen atom." },
+            { "name": "Quantum Numbers", "notes": "Describing the properties of atomic orbitals." }
+          ]
+        },
+        "Chapter 2: Chemical Bonding": {
+          "topics": [
+            { "name": "Ionic Bonds", "notes": "The electrostatic attraction between ions." },
+            { "name": "Covalent Bonds", "notes": "The sharing of electron pairs between atoms." },
+            { "name": "VSEPR Theory", "notes": "Predicting the geometry of individual molecules." }
+          ]
+        },
+        "Chapter 3: Organic Chemistry": {
+          "topics": [
+            { "name": "Hydrocarbons", "notes": "Compounds of hydrogen and carbon (Alkanes, Alkenes)." },
+            { "name": "Functional Groups", "notes": "Specific groups of atoms with characteristic properties." },
+            { "name": "Isomerism", "notes": "Molecules with the same formula but different structures." }
+          ]
+        }
+      }
+    },
+    "Biology": {
+      "icon": "fas fa-dna",
+      "chapters": {
+        "Chapter 1: Cell Biology": {
+          "topics": [
+            { "name": "Prokaryotic vs Eukaryotic", "notes": "The two major types of cells." },
+            { "name": "Cell Organelles", "notes": "Functions of the nucleus, mitochondria, etc." },
+            { "name": "Mitosis and Meiosis", "notes": "The processes of cell division." }
+          ]
+        },
+        "Chapter 2: Genetics": {
+          "topics": [
+            { "name": "DNA Structure", "notes": "The double helix and its components." },
+            { "name": "Mendel's Laws", "notes": "The fundamental principles of heredity." },
+            { "name": "Gene Expression", "notes": "From DNA to RNA to protein." }
+          ]
+        },
+        "Chapter 3: Ecology": {
+          "topics": [
+            { "name": "Ecosystems", "notes": "Interactions between organisms and their environment." },
+            { "name": "Food Webs", "notes": "The flow of energy in an ecological community." },
+            { "name": "Biogeochemical Cycles", "notes": "The cycling of substances (e.g., carbon, nitrogen)." }
+          ]
+        }
+      }
+    }
+  }
+}
